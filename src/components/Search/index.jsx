@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   ArrowDownWideNarrow,
   ArrowUpNarrowWide,
@@ -15,17 +14,17 @@ import {
 export function Search({
   isLoading = false,
   onSearch,
+  onValueChange,
   onSortOrderChange,
   sortOrder = "desc",
+  value = "",
 }) {
-  const [query, setQuery] = useState("");
-
   const isDescending = sortOrder === "desc";
 
   function handleSubmit(event) {
     event.preventDefault();
 
-    const trimmedQuery = query.trim();
+    const trimmedQuery = value.trim();
 
     if (!trimmedQuery) {
       return;
@@ -47,10 +46,10 @@ export function Search({
         <input
           type="text"
           placeholder="Buscar usuário do GitHub..."
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          value={value}
+          onChange={(event) => onValueChange?.(event.target.value)}
         />
-        <button type="submit" disabled={isLoading || !query.trim()}>
+        <button type="submit" disabled={isLoading || !value.trim()}>
           <SearchIcon size={20} />
           {isLoading ? "Buscando..." : "Buscar"}
         </button>

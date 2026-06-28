@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router";
+import { Link, useLocation, useParams } from "react-router";
 import { ArrowLeft, ExternalLink, Star } from "lucide-react";
 import { Card } from "../../components/ui/Card";
 import { useRepositoryDetails } from "../../hooks/use-repository-details";
@@ -17,7 +17,9 @@ import { languageColors } from "../../utils/util";
 
 export function RepositoryDetails() {
   const { owner, repo } = useParams();
+  const location = useLocation();
   const fullName = owner && repo ? `${owner}/${repo}` : "";
+  const backTo = location.state?.from ?? "/";
   const {
     data: repository,
     isLoading,
@@ -26,7 +28,7 @@ export function RepositoryDetails() {
 
   return (
     <RepositoryDetailsContainer>
-      <BackLink as={Link} to="/">
+      <BackLink as={Link} to={backTo}>
         <ArrowLeft size={18} />
         Voltar para a busca
       </BackLink>

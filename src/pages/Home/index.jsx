@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { Star } from "lucide-react";
 import { Search } from "../../components/Search";
 import { Avatar } from "../../components/ui/Avatar";
@@ -22,8 +22,17 @@ import { languageColors } from "../../utils/util";
 import { formatUpdatedAt } from "../../utils/formatter";
 
 export function Home() {
-  const [searchedUsername, setSearchedUsername] = useState("");
-  const [sortOrder, setSortOrder] = useState("desc");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const searchedUsername = searchParams.get("username") ?? "";
+  const sortOrder = searchParams.get("order") === "asc" ? "asc" : "desc";
+  const [previousUsernameParam, setPreviousUsernameParam] =
+    useState(searchedUsername);
+  const [searchInput, setSearchInput] = useState(searchedUsername);
+
+  if (searchedUsername !== previousUsernameParam) {
+    setPreviousUsernameParam(searchedUsername);
+    setSearchInput(searchedUsername);
+  }
 
   const {
     data: user,
@@ -52,7 +61,22 @@ export function Home() {
   }, [repositories, sortOrder]);
 
   function handleSearchUser(username) {
-    setSearchedUsername(username);
+    setSearchParams({
+      username,
+      order: sortOrder,
+    });
+  }
+
+  function handleSortOrderChange(order) {
+    const nextSearchParams = {};
+
+    if (searchedUsername) {
+      nextSearchParams.username = searchedUsername;
+    }
+
+    nextSearchParams.order = order;
+
+    setSearchParams(nextSearchParams);
   }
 
   return (
@@ -60,8 +84,10 @@ export function Home() {
       <Search
         isLoading={isLoading}
         onSearch={handleSearchUser}
-        onSortOrderChange={setSortOrder}
+        onValueChange={setSearchInput}
+        onSortOrderChange={handleSortOrderChange}
         sortOrder={sortOrder}
+        value={searchInput}
       />
 
       {isLoading && (
@@ -139,6 +165,12 @@ export function Home() {
                       <Table.Title
                         as={Link}
                         to={`/repositories/${repository.full_name}`}
+                        state={{
+                          from: {
+                            pathname: "/",
+                            search: `?${searchParams.toString()}`,
+                          },
+                        }}
                       >
                         {repository.name}
                       </Table.Title>
