@@ -1,16 +1,47 @@
-# React + Vite
+# Italo GitHub Repositories
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicação React para buscar usuários do GitHub, visualizar detalhes do perfil, listar repositórios ordenados por estrelas e abrir uma página com os detalhes de um repositório.
 
-Currently, two official plugins are available:
+## Como Executar Localmente
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Instale as dependências:
 
-## React Compiler
+```bash
+npm install
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Inicie o servidor de desenvolvimento:
 
-## Expanding the ESLint configuration
+```bash
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Abra no navegador a URL exibida no terminal. Por padrão, o Vite costuma usar:
+
+```txt
+http://localhost:5173
+```
+
+## Tecnologias e Pacotes
+
+- React
+- Vite
+- React Router
+- Styled Components
+- Axios
+- TanStack React Query
+- React Hook Form
+- Zod
+- Hookform Resolvers
+- Lucide React
+- ESLint
+
+## Funcionalidades
+
+- Busca de usuários pela API do GitHub.
+- Exibição de avatar, bio, e-mail, seguidores e seguidos.
+- Listagem de repositórios do usuário buscado.
+- Ordenação dos repositórios por número de estrelas, em ordem crescente ou decrescente.
+- Persistência dos filtros na URL com query params.
+- Página de detalhes de repositório.
+- Link externo para abrir o repositório no GitHub.
