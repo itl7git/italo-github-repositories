@@ -17,26 +17,8 @@ import {
   UserEmail,
   UserInfo,
 } from "./styles";
-
-const languageColors = {
-  JavaScript: "#f1e05a",
-  TypeScript: "#3178c6",
-  Python: "#3572A5",
-  HTML: "#e34c26",
-  CSS: "#563d7c",
-  Java: "#b07219",
-  Go: "#00ADD8",
-  Ruby: "#701516",
-  PHP: "#4F5D95",
-};
-
-function formatUpdatedAt(date) {
-  return new Intl.DateTimeFormat("pt-BR", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(date));
-}
+import { languageColors } from "../../utils/util";
+import { formatUpdatedAt } from "../../utils/formatter";
 
 export function Home() {
   const [user, setUser] = useState(null);
@@ -50,8 +32,7 @@ export function Home() {
       const orderDirection = sortOrder === "desc" ? -1 : 1;
 
       return (
-        (firstRepository.stargazers_count -
-          secondRepository.stargazers_count) *
+        (firstRepository.stargazers_count - secondRepository.stargazers_count) *
         orderDirection
       );
     });
