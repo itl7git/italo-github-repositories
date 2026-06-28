@@ -8,30 +8,20 @@ import {
   OrderActions,
   OrderButton,
   SearchContainer,
+  SearchError,
   SearchForm,
 } from "./styles";
 
 export function Search({
   isLoading = false,
-  onSearch,
-  onValueChange,
+  errorMessage,
+  isSubmitDisabled = false,
+  onSubmit,
   onSortOrderChange,
+  registerUsername,
   sortOrder = "desc",
-  value = "",
 }) {
   const isDescending = sortOrder === "desc";
-
-  function handleSubmit(event) {
-    event.preventDefault();
-
-    const trimmedQuery = value.trim();
-
-    if (!trimmedQuery) {
-      return;
-    }
-
-    onSearch?.(trimmedQuery);
-  }
 
   function handleToggleSortOrder() {
     onSortOrderChange?.(isDescending ? "asc" : "desc");
@@ -42,18 +32,20 @@ export function Search({
 
   return (
     <SearchContainer>
-      <SearchForm onSubmit={handleSubmit}>
+      <SearchForm onSubmit={onSubmit}>
         <input
           type="text"
           placeholder="Buscar usuário do GitHub..."
-          value={value}
-          onChange={(event) => onValueChange?.(event.target.value)}
+          aria-invalid={Boolean(errorMessage)}
+          {...registerUsername}
         />
-        <button type="submit" disabled={isLoading || !value.trim()}>
+        <button type="submit" disabled={isLoading || isSubmitDisabled}>
           <SearchIcon size={20} />
           {isLoading ? "Buscando..." : "Buscar"}
         </button>
       </SearchForm>
+
+      {errorMessage && <SearchError>{errorMessage}</SearchError>}
 
       <OrderActions>
         <FilterLabel>Filtros</FilterLabel>

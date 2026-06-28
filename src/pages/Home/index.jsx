@@ -1,6 +1,9 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Star } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 import { Search } from "../../components/Search";
 import { Avatar } from "../../components/ui/Avatar";
 import { Card } from "../../components/ui/Card";
@@ -21,18 +24,29 @@ import {
 import { languageColors } from "../../utils/util";
 import { formatUpdatedAt } from "../../utils/formatter";
 
+const searchFormSchema = z.object({
+  username: z.string().trim().min(1, "Informe um usuário do GitHub."),
+});
+
 export function Home() {
   const [searchParams, setSearchParams] = useSearchParams();
   const searchedUsername = searchParams.get("username") ?? "";
   const sortOrder = searchParams.get("order") === "asc" ? "asc" : "desc";
-  const [previousUsernameParam, setPreviousUsernameParam] =
-    useState(searchedUsername);
-  const [searchInput, setSearchInput] = useState(searchedUsername);
+  const searchFormValues = useMemo(
+    () => ({
+      username: searchedUsername,
+    }),
+    [searchedUsername],
+  );
 
-  if (searchedUsername !== previousUsernameParam) {
-    setPreviousUsernameParam(searchedUsername);
-    setSearchInput(searchedUsername);
-  }
+  const {
+    formState: { errors },
+    handleSubmit,
+    register,
+  } = useForm({
+    resolver: zodResolver(searchFormSchema),
+    values: searchFormValues,
+  });
 
   const {
     data: user,
@@ -60,7 +74,7 @@ export function Home() {
     });
   }, [repositories, sortOrder]);
 
-  function handleSearchUser(username) {
+  function handleSearchUser({ username }) {
     setSearchParams({
       username,
       order: sortOrder,
@@ -82,12 +96,12 @@ export function Home() {
   return (
     <HomeContainer>
       <Search
+        errorMessage={errors.username?.message}
         isLoading={isLoading}
-        onSearch={handleSearchUser}
-        onValueChange={setSearchInput}
+        onSubmit={handleSubmit(handleSearchUser)}
         onSortOrderChange={handleSortOrderChange}
+        registerUsername={register("username")}
         sortOrder={sortOrder}
-        value={searchInput}
       />
 
       {isLoading && (

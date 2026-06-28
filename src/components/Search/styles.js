@@ -21,6 +21,10 @@ export const SearchForm = styled.form`
     &::placeholder {
       color: ${(props) => props.theme["gray-500"]};
     }
+
+    &[aria-invalid="true"] {
+      box-shadow: 0 0 0 2px ${(props) => props.theme["red-500"]};
+    }
   }
 
   button {
@@ -56,6 +60,11 @@ export const SearchForm = styled.form`
   @media (max-width: 640px) {
     flex-direction: column;
   }
+`;
+
+export const SearchError = styled.span`
+  color: ${(props) => props.theme["red-300"]};
+  font-size: 0.875rem;
 `;
 
 export const OrderActions = styled.div`
