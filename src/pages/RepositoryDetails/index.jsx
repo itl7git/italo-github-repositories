@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import axios from "axios";
 import { ArrowLeft, ExternalLink, Star } from "lucide-react";
 import { Card } from "../../components/ui/Card";
+import { useRepositoryDetails } from "../../hooks/use-repository-details";
 import {
   BackLink,
   FeedbackMessage,
@@ -18,33 +17,12 @@ import { languageColors } from "../../utils/util";
 
 export function RepositoryDetails() {
   const { owner, repo } = useParams();
-  const [repository, setRepository] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState("");
-
-  useEffect(() => {
-    async function loadRepositoryDetails() {
-      try {
-        setIsLoading(true);
-        setErrorMessage("");
-
-        const response = await axios.get(
-          `https://api.github.com/repos/${owner}/${repo}`,
-        );
-
-        setRepository(response.data);
-      } catch {
-        setRepository(null);
-        setErrorMessage(
-          "Não conseguimos carregar os detalhes desse repositório.",
-        );
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    loadRepositoryDetails();
-  }, [owner, repo]);
+  const fullName = owner && repo ? `${owner}/${repo}` : "";
+  const {
+    data: repository,
+    isLoading,
+    isError,
+  } = useRepositoryDetails(fullName);
 
   return (
     <RepositoryDetailsContainer>
@@ -61,13 +39,15 @@ export function RepositoryDetails() {
         </Card>
       )}
 
-      {errorMessage && (
+      {isError && (
         <Card>
-          <FeedbackMessage>{errorMessage}</FeedbackMessage>
+          <FeedbackMessage>
+            Não conseguimos carregar os detalhes desse repositório.
+          </FeedbackMessage>
         </Card>
       )}
 
-      {!isLoading && repository && (
+      {!isLoading && !isError && repository && (
         <Card>
           <RepositoryHeader>
             <RepositoryTitle>

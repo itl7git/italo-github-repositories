@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
-import axios from "axios";
 import { Star } from "lucide-react";
 import { Search } from "../../components/Search";
 import { Avatar } from "../../components/ui/Avatar";
 import { Card } from "../../components/ui/Card";
 import { Table } from "../../components/ui/Table";
+import { useUserDetails } from "../../hooks/use-user-details";
+import { useUserRepositories } from "../../hooks/use-user-repositories";
 import {
   FeedbackMessage,
   HomeContainer,
@@ -21,11 +22,23 @@ import { languageColors } from "../../utils/util";
 import { formatUpdatedAt } from "../../utils/formatter";
 
 export function Home() {
-  const [user, setUser] = useState(null);
-  const [repositories, setRepositories] = useState([]);
-  const [errorMessage, setErrorMessage] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
+  const [searchedUsername, setSearchedUsername] = useState("");
   const [sortOrder, setSortOrder] = useState("desc");
+
+  const {
+    data: user,
+    isLoading: isUserLoading,
+    isError: isUserError,
+  } = useUserDetails(searchedUsername);
+
+  const {
+    data: repositories = [],
+    isLoading: isRepositoriesLoading,
+    isError: isRepositoriesError,
+  } = useUserRepositories(searchedUsername);
+
+  const isLoading = isUserLoading || isRepositoriesLoading;
+  const hasError = isUserError || isRepositoriesError;
 
   const sortedRepositories = useMemo(() => {
     return [...repositories].sort((firstRepository, secondRepository) => {
@@ -38,32 +51,8 @@ export function Home() {
     });
   }, [repositories, sortOrder]);
 
-  async function handleSearchUser(username) {
-    try {
-      setIsLoading(true);
-      setErrorMessage("");
-      setUser(null);
-      setRepositories([]);
-
-      const [userResponse, repositoriesResponse] = await Promise.all([
-        axios.get(`https://api.github.com/users/${username}`),
-        axios.get(`https://api.github.com/users/${username}/repos`, {
-          params: {
-            per_page: 100,
-            type: "owner",
-          },
-        }),
-      ]);
-
-      setUser(userResponse.data);
-      setRepositories(repositoriesResponse.data);
-    } catch {
-      setUser(null);
-      setRepositories([]);
-      setErrorMessage("Não encontramos nenhum usuário com esse nome.");
-    } finally {
-      setIsLoading(false);
-    }
+  function handleSearchUser(username) {
+    setSearchedUsername(username);
   }
 
   return (
@@ -81,13 +70,15 @@ export function Home() {
         </Card>
       )}
 
-      {errorMessage && (
+      {hasError && (
         <Card>
-          <FeedbackMessage>{errorMessage}</FeedbackMessage>
+          <FeedbackMessage>
+            Não encontramos nenhum usuário com esse nome.
+          </FeedbackMessage>
         </Card>
       )}
 
-      {!isLoading && !errorMessage && !user && (
+      {!isLoading && !hasError && !user && (
         <Card>
           <FeedbackMessage>
             Busque um usuário do GitHub para ver avatar, seguidores, seguidos,
@@ -96,7 +87,7 @@ export function Home() {
         </Card>
       )}
 
-      {!isLoading && user && (
+      {!isLoading && !hasError && user && (
         <Card>
           <UserCardContent>
             <Avatar src={user.avatar_url} alt={user.name || user.login} />
@@ -128,7 +119,7 @@ export function Home() {
         </Card>
       )}
 
-      {!isLoading && user && (
+      {!isLoading && !hasError && user && (
         <Card>
           <RepositoriesHeader>
             <h2>Repositórios</h2>
@@ -153,7 +144,7 @@ export function Home() {
                       </Table.Title>
 
                       <Table.Badge>
-                        {repository.private ? "Private" : "Public"}
+                        {repository.private ? "Privado" : "Publico"}
                       </Table.Badge>
                     </Table.TitleGroup>
 
